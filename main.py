@@ -3,8 +3,7 @@
 I       E K M F L G D Q V Z N T O W Y H X U S P A I B R C J
 II      A J D K S I R U X B L H W T M C Q G Z N P Y F V O E
 III     B D F H J L C P R T X V Z N Y E I W G A K M U S Q O
-IV      E S O V P Z J A Y Q U I R H X L N F T G K D C M W B
-V       V Z B R G I T Y U P S D N H L X A W M J Q O F E C K
+
 """
 
 import json
@@ -15,7 +14,7 @@ def show_main_menu():
     menu_items = [
         "1. Create an encrypted message",
         "2. Read the decrypted message",
-        "3. Delete message",
+        "3. Read terms",
         "4. Close Enigma Machine",
     ]
 
@@ -38,14 +37,14 @@ def roll_right(rotor: str) -> str:
 
 def save_message_to_file(message: str, path: str) -> None:
     try:
-        with open(path, "w") as file:
-            file.write(message)
+        with open(path, 'a+') as file:
+            file.write(f"{message}\n")
     except FileExistsError:
         print("File already exists")
 
 
 def write_message() -> str:
-    message_text = input("Message: ")
+    message_text = input(f"\nMessage: \n\t")
     message_pure_text = ""
     for char in message_text:
         if char.isalpha():
@@ -53,24 +52,71 @@ def write_message() -> str:
     return message_pure_text.upper()
 
 
-def message_coding(message: str) -> str:
+def message_coding(message: str, rotor1: str, rotor2: str, rotor3: str) -> str:
+    result_message_string = ""
+    rotor1_counter, rotor2_counter, rotor3_counter = 0, 0, 0
+    rotor_step_counter = 1
 
     for symbol in range(len(message)):
-        symbol_number = ord(message[symbol])
-        print(f"{message[symbol]}: {symbol_number}")
+        symbol_number = ord(message[symbol])  # ASCII symbol number
 
-        if symbol % 3 == 0:
-            pass
-        elif symbol % 2 == 0:
-            pass
+        if rotor_step_counter == 3:
+            rotor_step_counter = 1
+            result_message_string += rotor3[symbol_number - 65]
+            roll_right(rotor1)
+            if rotor3_counter == 25:
+                rotor3_counter = 0
+
+        elif rotor_step_counter == 2:
+            rotor_step_counter = 3
+            result_message_string += rotor2[symbol_number - 65]
+            rotor2_counter += 1
+
+            if rotor2_counter == 25:
+                roll_right(rotor3)
+                rotor2_counter = 0
+                rotor1_counter += 1
         else:
-            pass
+            rotor_step_counter = 2
+            result_message_string += rotor1[symbol_number - 65]
+            rotor1_counter += 1
+            rotor1 = roll_right(rotor1)
 
+            if rotor1_counter == 25:
+                roll_right(rotor2)
+                rotor1_counter = 0
+                rotor2_counter += 1
+
+
+    return result_message_string
+
+
+def main():
+    rotor1, rotor2, rotor3 = parse_rotors()
+
+    while True:
+        show_main_menu()
+        try:
+
+            match input("Enter your choice: ").strip():
+                case "1":
+                    message = write_message()
+                    encrypted_message = message_coding(message, rotor1, rotor2, rotor3)
+                    print(f"Encrypted message:\n\t{encrypted_message}\n")
+                    save_message_to_file(
+                        encrypted_message,
+                        "./pack/log.txt")
+                case "2":
+                    pass
+                case "3":
+                    pass
+                case "4":
+                    break
+                case _:
+                    print("Invalid input")
+
+        except ValueError:
+            "Invalid input"
 
 if __name__ == "__main__":
-
-    rotor1, rotor2, rotor3 = parse_rotors()
-    print(rotor2)
-    print(roll_right(rotor2))
-
-    print(message_coding(write_message()))
+    main()
