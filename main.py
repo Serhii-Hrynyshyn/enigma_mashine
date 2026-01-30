@@ -37,7 +37,7 @@ def roll_right(rotor: str) -> str:
 
 def save_message_to_file(message: str, path: str) -> None:
     try:
-        with open(path, 'a+') as file:
+        with open(path, "a+") as file:
             file.write(f"{message}\n")
     except FileExistsError:
         print("File already exists")
@@ -87,27 +87,66 @@ def message_coding(message: str, rotor1: str, rotor2: str, rotor3: str) -> str:
                 rotor1_counter = 0
                 rotor2_counter += 1
 
+    return result_message_string
 
+
+def message_decoding(message: str, rotor1: str, rotor2: str, rotor3: str) -> str:
+    result_message_string = ""
+    rotor1_counter, rotor2_counter, rotor3_counter = 0, 0, 0
+    rotor_step_counter = 1
+    origin_rotor_1 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    origin_rotor_2 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    origin_rotor_3 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+    for symbol in message:
+        if rotor_step_counter == 3:
+            rotor_step_counter = 1
+            position_in_rotor = rotor3.index(symbol)
+            result_message_string += origin_rotor_3[position_in_rotor]
+            roll_right(rotor1)
+            if rotor3_counter == 25:
+                rotor3_counter = 0
+        elif rotor_step_counter == 2:
+            rotor_step_counter = 3
+            position_in_rotor = rotor2.index(symbol)
+            result_message_string += origin_rotor_2[position_in_rotor]
+            rotor2_counter += 1
+            if rotor2_counter == 25:
+                roll_right(rotor3)
+                roll_right(origin_rotor_3)
+                rotor2_counter = 0
+                rotor1_counter += 1
+        else:
+            rotor_step_counter = 2
+            position_in_rotor = rotor1.index(symbol)
+            result_message_string += origin_rotor_1[position_in_rotor]
+            rotor1_counter += 1
+            rotor1 = roll_right(rotor1)
+            if rotor1_counter == 25:
+                roll_right(rotor2)
+                roll_right(origin_rotor_2)
+                rotor1_counter = 0
+                rotor2_counter += 1
     return result_message_string
 
 
 def main():
     rotor1, rotor2, rotor3 = parse_rotors()
-
     while True:
         show_main_menu()
         try:
-
             match input("Enter your choice: ").strip():
                 case "1":
                     message = write_message()
                     encrypted_message = message_coding(message, rotor1, rotor2, rotor3)
                     print(f"Encrypted message:\n\t{encrypted_message}\n")
-                    save_message_to_file(
-                        encrypted_message,
-                        "./pack/log.txt")
+                    save_message_to_file(encrypted_message, "./pack/log.txt")
                 case "2":
-                    pass
+                    message = write_message()
+                    encrypted_message = message_decoding(
+                        message, rotor1, rotor2, rotor3
+                    )
+                    print(f"Decoding message:\n\t{encrypted_message}\n")
                 case "3":
                     pass
                 case "4":
@@ -116,7 +155,8 @@ def main():
                     print("Invalid input")
 
         except ValueError:
-            "Invalid input"
+            pass
+
 
 if __name__ == "__main__":
     main()
