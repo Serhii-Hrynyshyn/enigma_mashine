@@ -17,12 +17,34 @@ def show_main_menu():
         "3. Read terms",
         "4. Close Enigma Machine",
     ]
-
     print("\tWelcome to Enigma Machine!")
     print(separator)
     for item in menu_items:
         print(item)
     print(separator)
+
+
+def show_terms() -> None:
+    print("""
+    
+   An electrical pathway is a route for current to travel. 
+   By manipulating this phenomenon the Enigma machine was able to 
+   scramble messages.[25] The mechanical parts act by forming a varying 
+   electrical circuit. When a key is pressed, one or more rotors rotate on 
+   the spindle. On the sides of the rotors are a series of electrical 
+   contacts that, after rotation, line up with contacts on the other rotors or 
+   fixed wiring on either end of the spindle. When the rotors are properly
+   aligned, each key on the keyboard is connected to a unique electrical
+   pathway through the series of contacts and internal wiring. Current,
+   typically from a battery, flows through the pressed key, into the newly 
+   configured set of circuits and back out again, ultimately lighting one 
+   display lamp, which shows the output letter. For example, when encrypting
+   a message starting ANX..., the operator would first press the A key, 
+   and the Z lamp might light, so Z would be the first letter of the 
+   ciphertext. The operator would next press N, and then X in the same 
+   fashion, and so on. 
+    
+    """)
 
 
 def parse_rotors(path: str = "./pack/rotors.json") -> tuple:
@@ -32,6 +54,7 @@ def parse_rotors(path: str = "./pack/rotors.json") -> tuple:
 
 
 def roll_right(rotor: str) -> str:
+    """Rotate rotor one step to the right."""
     return rotor[25] + rotor[0:25]
 
 
@@ -44,15 +67,16 @@ def save_message_to_file(message: str, path: str) -> None:
 
 
 def write_message() -> str:
-    message_text = input(f"\nMessage: \n\t")
-    message_pure_text = ""
-    for char in message_text:
-        if char.isalpha():
-            message_pure_text += char
-    return message_pure_text.upper()
+    text = input("\nMessage: \n\t")
+    return "".join(c for c in text if c.isalpha()).upper()
 
 
-def message_coding(message: str, rotor1: str, rotor2: str, rotor3: str) -> str:
+def message_coding(
+    message: str,
+    rotor1: str,
+    rotor2: str,
+    rotor3: str,
+) -> str:
     result_message_string = ""
     rotor1_counter, rotor2_counter, rotor3_counter = 0, 0, 0
     rotor_step_counter = 1
@@ -148,14 +172,14 @@ def main():
                     )
                     print(f"Decoding message:\n\t{encrypted_message}\n")
                 case "3":
-                    pass
+                    show_terms()
                 case "4":
                     break
                 case _:
                     print("Invalid input")
 
         except ValueError:
-            pass
+            print("Enter correct value")
 
 
 if __name__ == "__main__":
